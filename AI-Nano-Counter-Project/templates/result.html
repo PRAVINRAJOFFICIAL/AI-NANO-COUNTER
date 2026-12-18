@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Detection Result | AI Nano Counter{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block nav %}{% include "_nav.html" %}{% endblock %}
+{% block content %}
+<section class="app-hero"><div class="container"><span class="eyebrow"><i class="fa-solid fa-circle-check"></i> Analysis complete</span><h1 class="section-title">Detection result</h1>{% if detection_source == "opencv_tomato_fallback" %}<p class="section-copy">Tomato regions identified by OpenCV color segmentation. This image-processing fallback is specialized for separated red tomato-shaped regions on a light neutral background; it is not a general-purpose AI detector.</p>{% else %}<p class="section-copy">YOLO11L predictions for this image. Confidence is the model's score for each detection, not a measured accuracy rate.</p>{% endif %}</div></section>
+<section class="container result-layout">
+    <div class="detection-images">
+        <div class="panel result-image-panel">
+            <div class="panel-heading"><div><span class="section-kicker">Original image</span><h2>Input</h2></div></div>
+            <div class="result-image"><img src="{{ original_image }}" alt="Original uploaded image"></div>
+        </div>
+        <div class="panel result-image-panel">
+            <div class="panel-heading"><div><span class="section-kicker">Annotated image</span><h2>Bounding boxes and labels</h2></div><span class="pill"><i class="fa-solid fa-circle"></i> Complete</span></div>
+            <div class="result-image"><img src="{{ image }}" alt="Annotated image with detected objects, labels, and confidence scores"></div>
+        </div>
+    </div>
+    <div class="result-side">
+        <div class="panel result-count-panel">
+            <div class="panel-heading"><div><span class="section-kicker">Count summary</span><h2>Objects found</h2></div></div>
+            <div class="total-count"><strong>{{ total }}</strong><span>Total objects</span></div>
+            {% if counts %}
+                <div class="result-list">{% for key, value in counts.items() %}<div><span>{{ key }}</span><strong>{{ value }}</strong></div>{% endfor %}</div>
+                {% if detection_source == "opencv_tomato_fallback" %}
+                    <p class="section-copy">Color-segmentation boxes are heuristic regions, not model-confidence scores. {{ detection_message }}</p>
+                {% else %}
+                <div class="object-confidence-list">
+                    <h3>Per-object confidence</h3>
+                    {% for detection in detections %}
+                        <div><span>{{ detection.class_name }}</span><strong>{{ "%.1f"|format(detection.confidence * 100) }}%</strong></div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="empty-state"><i class="fa-solid fa-box-open"></i><strong>No supported objects detected</strong><p>{{ detection_message or "No trained YOLO classes were detected at the configured confidence cutoff. Objects outside the model's trained labels cannot be counted." }}</p></div>
+            {% endif %}
+        </div>
+        <div class="button-row"><a class="btn-primary" href="{{ url_for('image') }}"><i class="fa-solid fa-plus"></i> Detect another</a><a class="btn-secondary" href="{{ url_for('dashboard') }}">Overview</a></div>
+    </div>
+</section>
+{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/app.js') }}"></script>{% endblock %}

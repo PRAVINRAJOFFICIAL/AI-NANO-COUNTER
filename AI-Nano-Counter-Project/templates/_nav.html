@@ -1,0 +1,41 @@
+<header class="site-nav">
+    <div class="nav-inner">
+        <a href="{{ url_for('dashboard') if user is defined else url_for('home') }}" class="brand" aria-label="AI Nano Counter home">
+            <span class="brand-mark"><i class="fa-solid fa-crosshairs"></i></span>
+            <span class="brand-copy">
+                <strong>AI NANO</strong>
+                <small>COUNTER / VISION LAB</small>
+            </span>
+        </a>
+
+        <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+            {% if user is defined %}
+                <a class="{% if request.path == '/dashboard' %}is-active{% endif %}" href="{{ url_for('dashboard') }}"><i class="fa-solid fa-grid-2"></i> Dashboard</a>
+                <a class="{% if request.path == '/camera' %}is-active{% endif %}" href="{{ url_for('camera') }}"><i class="fa-solid fa-video"></i> Live Camera</a>
+                <a class="{% if request.path == '/image' %}is-active{% endif %}" href="{{ url_for('image') }}"><i class="fa-regular fa-image"></i> Image Detection</a>
+                <a class="{% if request.path == '/reports' %}is-active{% endif %}" href="{{ url_for('reports') }}"><i class="fa-solid fa-chart-line"></i> Analytics</a>
+                <a class="{% if request.path == '/profile' %}is-active{% endif %}" href="{{ url_for('profile') }}"><i class="fa-solid fa-user"></i> Profile</a>
+            {% else %}
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('home') }}#workflow">Workflow</a>
+                <a href="{{ url_for('login') }}">Login</a>
+            {% endif %}
+        </nav>
+
+        {% if user is defined %}
+            <div class="nav-account">
+                <a href="{{ url_for('profile') }}" class="account-chip">
+                    {% if user.picture %}<img src="{{ user.picture }}" alt="User profile avatar">{% else %}<span class="avatar-fallback"><i class="fa-solid fa-user"></i></span>{% endif %}
+                    <span>{{ user.name }}</span>
+                </a>
+                <button class="icon-button danger" type="button" data-logout-button aria-label="Log out" title="Log out"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+            </div>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="nav-signin">Continue <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+        {% endif %}
+    </div>
+</header>

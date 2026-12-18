@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}AI Nano Counter | Computer Vision Workspace{% endblock %}
+{% block body_class %}public-page{% endblock %}
+{% block nav %}{% include "_nav.html" %}{% endblock %}
+{% block content %}
+<section class="home-hero">
+    <div class="container home-hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow"><i class="fa-solid fa-sparkles"></i> AI COMPUTER VISION SYSTEM</span>
+            <h1 class="display">AI NANO<br><em>COUNTER</em></h1>
+            <h2 class="hero-subtitle">Precision object detection for modern vision workflows.</h2>
+            <p class="lede">AI-powered object recognition and counting using YOLO11L, designed for image analysis, live camera monitoring, and intelligent reporting.</p>
+            <div class="button-row">
+                <a class="btn-primary" href="{{ url_for('login') }}">Start Detection <i class="fa-solid fa-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <div class="vision-stage" aria-label="AI vision core illustration">
+            <canvas class="vision-canvas" data-vision-scene="core"></canvas>
+            <div class="stage-top"><span><i class="fa-solid fa-circle"></i> VISION ENGINE</span><span>YOLO11L</span></div>
+            <div class="stage-grid"></div>
+            <div class="detection-box box-one"><span>PERSON <b>TRACK</b></span></div>
+            <div class="detection-box box-two"><span>OBJECT <b>COUNT</b></span></div>
+            <div class="stage-center"><i class="fa-solid fa-crosshairs"></i><span>AI VISION CORE</span></div>
+            <div class="stage-bottom"><span>INPUT <strong>READY</strong></span><span>STATUS <strong>ONLINE</strong></span></div>
+        </div>
+    </div>
+</section>
+
+<section class="home-section" id="capabilities">
+    <div class="container">
+        <div class="section-intro">
+            <div>
+                <span class="section-kicker">AI vision engine</span>
+                <h2 class="section-title">A single command center for visual intelligence.</h2>
+            </div>
+            <p class="section-copy">Every part of the application is built around a clear pipeline: analyze, detect, count, and review the visual evidence produced by the model.</p>
+        </div>
+
+        <div class="capability-grid">
+            <article class="capability-card featured">
+                <span class="card-index">01</span>
+                <i class="fa-solid fa-bullseye card-icon"></i>
+                <h3>Image Analysis</h3>
+                <p>Upload an image and let YOLO11L identify and count each object with a precise annotated result.</p>
+                <a href="{{ url_for('login') }}">Explore image detection <i class="fa-solid fa-arrow-right"></i></a>
+            </article>
+            <article class="capability-card">
+                <span class="card-index">02</span>
+                <i class="fa-solid fa-video card-icon"></i>
+                <h3>Live Camera</h3>
+                <p>Monitor objects in real time through the live camera feed and track counts while the stream runs.</p>
+                <a href="{{ url_for('login') }}">Open live camera <i class="fa-solid fa-arrow-right"></i></a>
+            </article>
+            <article class="capability-card">
+                <span class="card-index">03</span>
+                <i class="fa-solid fa-chart-line card-icon"></i>
+                <h3>Analytics</h3>
+                <p>Review the record of object counts and detection history for each uploaded image and session.</p>
+                <a href="{{ url_for('login') }}">Review analytics <i class="fa-solid fa-arrow-right"></i></a>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="home-section workflow-section" id="workflow">
+    <div class="container">
+        <span class="section-kicker">How detection works</span>
+        <h2 class="section-title">From frame to finding.</h2>
+        <div class="workflow-list">
+            <div class="workflow-item">
+                <strong>01</strong>
+                <i class="fa-solid fa-arrow-right"></i>
+                <div>
+                    <h3>Choose an input</h3>
+                    <p>Start with a still image or activate the live camera stream for ongoing detection.</p>
+                </div>
+            </div>
+            <div class="workflow-item">
+                <strong>02</strong>
+                <i class="fa-solid fa-arrow-right"></i>
+                <div>
+                    <h3>Run YOLO11L</h3>
+                    <p>The model analyzes the visual input and identifies relevant objects in the frame.</p>
+                </div>
+            </div>
+            <div class="workflow-item">
+                <strong>03</strong>
+                <i class="fa-solid fa-arrow-right"></i>
+                <div>
+                    <h3>Count and review</h3>
+                    <p>Inspect the processed output and use the dashboard or reports to study the result.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="home-section technology-section">
+    <div class="container tech-band">
+        <div>
+            <span class="section-kicker">Technology stack</span>
+            <h2 class="section-title">Built around modern computer vision.</h2>
+        </div>
+        <div class="tech-list">
+            <span>YOLO11L</span>
+            <span>OpenCV</span>
+            <span>Flask</span>
+            <span>SQLite</span>
+            <span>Firebase Auth</span>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/app.js') }}"></script>{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% block title %}Live Camera | AI Nano Counter{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block nav %}{% include "_nav.html" %}{% endblock %}
+{% block content %}
+<section class="app-hero">
+    <div class="container">
+        <span class="eyebrow"><i class="fa-solid fa-video"></i> Continuous detection</span>
+        <h1 class="section-title">Real-time AI vision</h1>
+        <p class="section-copy">Allow camera access to start a private detection session. Camera frames are processed by YOLO11L and saved to your session report.</p>
+        <div class="button-row camera-page-links">
+            <a class="btn-quiet" href="{{ url_for('dashboard') }}">Back to Dashboard</a>
+        </div>
+    </div>
+</section>
+<section class="container camera-layout">
+    <div class="panel camera-panel">
+        <div class="panel-heading">
+            <div><span class="section-kicker">Camera feed</span><h2>Real-time view</h2><p>Frames are sent for YOLO11L inference only while your session is active.</p></div>
+            <span class="pill"><i class="fa-solid fa-circle"></i><span id="streamStatus">Offline</span></span>
+        </div>
+        <div class="camera-container">
+            <video id="videoFeed" autoplay playsinline muted aria-label="Browser camera preview"></video>
+            <canvas id="detectionOverlay" aria-hidden="true"></canvas>
+            <div id="overlay" class="camera-overlay"><i class="fa-solid fa-video"></i><strong id="overlayTitle">Camera ready</strong><span id="overlayMessage">Click start to request camera access.</span></div>
+        </div>
+        <div class="camera-device-controls">
+            <label>Facing
+                <select id="cameraFacing">
+                    <option value="user">Front camera</option>
+                    <option value="environment">Rear camera</option>
+                </select>
+            </label>
+            <label>Camera device
+                <select id="cameraSelect" disabled>
+                    <option value="">Default camera</option>
+                </select>
+            </label>
+        </div>
+        <div class="button-row camera-actions">
+            <button id="startBtn" class="btn-primary" type="button"><i class="fa-solid fa-play"></i> Start camera</button>
+            <button id="stopBtn" class="btn-secondary" type="button" disabled><i class="fa-solid fa-stop"></i> Stop camera</button>
+            <button id="captureBtn" class="btn-quiet" type="button" disabled><i class="fa-solid fa-camera"></i> Capture</button>
+            <a id="sessionReportLink" class="btn-quiet" href="#cameraReports" hidden>View saved report <i class="fa-solid fa-arrow-down"></i></a>
+        </div>
+        <p class="camera-session-id" id="cameraSessionId" aria-live="polite">No camera session started.</p>
+        <p class="camera-error-message" id="cameraError" role="alert" hidden></p>
+    </div>
+    <aside class="camera-aside">
+        <div class="panel stat-panel">
+            <div class="panel-heading"><div><span class="section-kicker">Live telemetry</span><h2>Session status</h2></div></div>
+            <div class="live-stat-grid">
+                <div><span>Camera</span><strong id="cameraStatus" class="idle">Idle</strong></div>
+                <div><span>Objects in frame</span><strong id="totalObjects">0</strong></div>
+                <div><span>YOLO inference FPS</span><strong id="fps" title="Hover during detection for preview, capture, inference, and persistence timing.">0</strong></div>
+                <div><span>Model</span><strong id="modelStatus">Not loaded</strong></div>
+            </div>
+        </div>
+        <div class="panel objects-panel">
+            <div class="panel-heading"><div><span class="section-kicker">Detections</span><h2>Objects in frame</h2></div><span class="pill" id="objectCount">0 Objects</span></div>
+            <div id="objectList"><div class="empty-state"><i class="fa-solid fa-box-open"></i><strong>No objects detected</strong><p>Start the camera to begin.</p></div></div>
+        </div>
+        <div class="panel engine-panel">
+            <div class="panel-heading"><div><span class="section-kicker">Engine</span><h2>Model status</h2></div></div>
+            <div class="engine-rows">
+                <div><span>Model</span><b>YOLO11L</b></div>
+                <div><span>Detection</span><b id="detectStatus">Waiting</b></div>
+                <div><span>Stream</span><b id="streamStatusMirror">Offline</b></div>
+                <div><span>Confidence</span><b id="confidence">N/A</b></div>
+            </div>
+        </div>
+    </aside>
+</section>
+<section class="container inline-camera-reports" id="cameraReports">
+    <div class="panel">
+        <div class="panel-heading report-list-heading">
+            <div>
+                <span class="section-kicker">Persistent session history</span>
+                <h2>Live Session Reports</h2>
+                <p>Browser-camera sessions use YOLO detections without ByteTrack IDs. Session-level object estimates use approximate spatial re-association and are not identity matches. Historical tracker IDs, when present, remain reported separately from unique estimates and detection observations.</p>
+            </div>
+            <span class="pill">{{ total_reports }} sessions</span>
+        </div>
+        <form class="report-filter-form inline-report-filters" method="get" action="{{ url_for('camera') }}">
+            <label>Search report<input name="q" value="{{ query }}" placeholder="Report ID"></label>
+            <label>Start date<input type="date" name="start_date" value="{{ start_date }}"></label>
+            <label>End date<input type="date" name="end_date" value="{{ end_date }}"></label>
+            <label>Session<select name="session_id"><option value="">All sessions</option>{% for item in filters %}<option value="{{ item.session_id }}" {% if session_filter == item.session_id %}selected{% endif %}>{{ item.public_report_id }} · {{ item.started_at|ist }}</option>{% endfor %}</select></label>
+            <div class="report-filter-actions"><button class="btn-primary" type="submit"><i class="fa-solid fa-filter"></i> Filter</button><a class="btn-quiet" href="{{ url_for('camera') }}">Clear</a></div>
+        </form>
+        {% if reports %}
+            <div class="inline-report-list">
+                {% for report in reports %}
+                <article class="camera-report-card">
+                    <div class="inline-report-heading">
+                        <div><span class="section-kicker">Report ID</span><code>{{ report.public_report_id }}</code></div>
+                        <span class="status-badge {{ report.status }}">{{ report.status|title }}</span>
+                    </div>
+                    <div class="report-facts">
+                        <div><span>Started (IST)</span><strong>{{ report.started_at|ist }}</strong></div>
+                        <div><span>Stopped (IST)</span><strong>{{ report.ended_at|ist if report.ended_at else "In progress" }}</strong></div>
+                        <div><span>Duration</span><strong>{{ report.duration }}</strong></div>
+                        <div><span>Unique object estimates</span><strong>{{ report.total_unique_objects }}</strong></div>
+                        <div><span>Unique person estimate</span><strong>{{ report.object_counts|selectattr('class_name', 'equalto', 'person')|map(attribute='unique_count')|sum }}</strong></div>
+                        <div><span>Tracker IDs observed</span><strong>{{ report.object_counts|map(attribute='tracked_count')|sum }}</strong></div>
+                        <div><span>Detection observations</span><strong>{{ report.total_detection_events }}</strong></div>
+                        <div><span>Saved proof images</span><strong>{{ report.proof_count }}</strong></div>
+                    </div>
+                    <div class="inline-counts">
+                        <h3>Objects detected</h3>
+                        {% if report.object_counts %}
+                            <div class="inline-count-list">{% for item in report.object_counts %}<div><span>{{ item.class_name }}</span><strong>{{ item.unique_count }} unique object estimate{% if item.class_name == "person" %} (person estimate; approximate){% endif %}</strong><small>{{ item.tracked_count }} distinct tracker IDs · {{ item.fallback_count }} fallback-only first-seen estimates</small><small>{{ item.raw_event_count }} detection observations</small></div>{% endfor %}</div>
+                        {% else %}<p class="muted-copy">No objects were detected in this session.</p>{% endif %}
+                    </div>
+                    {% if report.proofs %}
+                    <div class="inline-proof-section">
+                        <h3>Saved Detection Images</h3>
+                        <div class="proof-gallery inline-proof-gallery">
+                            {% for proof in report.proofs %}
+                            <article class="panel proof-card">
+                                <a href="{{ proof.view_url }}" target="_blank" rel="noopener"><img src="{{ proof.view_url }}" alt="Annotated detection proof from {{ proof.captured_at|ist }}" loading="lazy"></a>
+                                <div class="proof-card-content">
+                                    <p><strong>{{ proof.captured_at|ist }}</strong></p>
+                                    <p>Report {{ proof.public_report_id }}</p>
+                                    {% for detection in proof.detections %}<span class="proof-label">{{ detection.class_name }} · {{ "%.1f"|format(detection.confidence * 100) }}%</span>{% endfor %}
+                                    <div class="button-row"><a class="btn-quiet" href="{{ proof.view_url }}" target="_blank" rel="noopener">View Full Image</a><a class="btn-quiet" href="{{ proof.download_url }}">Download Image</a></div>
+                                </div>
+                            </article>
+                            {% endfor %}
+                        </div>
+                        {% if report.proof_count > report.proofs|length %}<p class="muted-copy">Showing the latest {{ report.proofs|length }} of {{ report.proof_count }} images.</p>{% endif %}
+                    </div>
+                    {% endif %}
+                    <div class="button-row inline-report-actions">
+                        <a class="btn-secondary" href="{{ url_for('download_camera_report_pdf', session_id=report.session_id) }}">Download PDF</a>
+                        <a class="btn-quiet" href="{{ url_for('download_camera_report_csv', session_id=report.session_id) }}">Download CSV</a>
+                        {% if report.status == "running" %}<button class="btn-quiet" type="button" disabled>Active session</button>{% else %}
+                        <form method="post" action="{{ url_for('delete_camera_report', session_id=report.session_id) }}" onsubmit="return confirm('Delete this session report and only its associated proof images? This cannot be undone.');"><button class="btn-danger" type="submit">Delete Report</button></form>
+                        {% endif %}
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% if page_count > 1 %}
+            <nav class="inline-report-pagination" aria-label="Report pages">
+                {% if page > 1 %}<a class="btn-quiet" href="{{ url_for('camera', page=page - 1, q=query, start_date=start_date, end_date=end_date, session_id=session_filter) }}">Previous</a>{% endif %}
+                <span>Page {{ page }} of {{ page_count }}</span>
+                {% if page < page_count %}<a class="btn-quiet" href="{{ url_for('camera', page=page + 1, q=query, start_date=start_date, end_date=end_date, session_id=session_filter) }}">Next</a>{% endif %}
+            </nav>
+            {% endif %}
+        {% else %}
+            <div class="empty-state inline-report-empty"><strong>No camera reports match these filters.</strong><p>Start the camera to create a saved session report.</p></div>
+        {% endif %}
+    </div>
+    <p class="retention-note">Detection records and proof images are automatically deleted after 30 days.</p>
+</section>
+{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script>
+window.cameraEndpoints = {
+	start: {{ url_for("start_camera_session")|tojson }},
+	frame: {{ url_for("process_camera_frame", session_id="__SESSION_ID__")|tojson }},
+	counts: {{ url_for("counts")|tojson }},
+	stop: {{ url_for("stop_camera")|tojson }},
+	frameInterval: {{ (config["CAMERA_FRAME_INTERVAL_SECONDS"] * 1000)|int }},
+	maxDimension: {{ config["CAMERA_FRAME_MAX_DIMENSION"] }}
+};
+</script>
+<script src="{{ url_for('static', filename='js/camera.js', v='7') }}"></script>
+{% endblock %}

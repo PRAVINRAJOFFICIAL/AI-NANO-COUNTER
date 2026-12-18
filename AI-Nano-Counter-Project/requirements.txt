@@ -1,0 +1,16 @@
+Flask
+gunicorn
+ultralytics
+# Keep the CPU-only Torch and Torchvision native operators on a tested pair.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1+cpu
+torchvision==0.29.1+cpu
+opencv-python-headless
+numpy
+Pillow
+firebase-admin
+python-dotenv
+reportlab
+supabase>=2.0,<3
+psycopg[binary]>=3.2,<4
+pg8000>=1.31,<2

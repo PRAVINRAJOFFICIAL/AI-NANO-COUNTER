@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Sign in | AI Nano Counter{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<section class="auth-shell">
+    <div class="auth-visual">
+        <canvas class="vision-canvas" data-vision-scene="network"></canvas>
+        <div class="auth-visual-copy">
+            <span class="eyebrow">AI vision system</span>
+            <strong>SECURE<br>ACCESS</strong>
+            <p>Identity boundary / active</p>
+        </div>
+    </div>
+    <section class="auth-card">
+        <a href="{{ url_for('home') }}" class="auth-back-home">
+            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to Home
+        </a>
+        <a href="{{ url_for('home') }}" class="brand">
+            <span class="brand-mark"><i class="fa-solid fa-crosshairs"></i></span>
+            <span class="brand-copy"><strong>AI NANO</strong><small>COUNTER / VISION LAB</small></span>
+        </a>
+        <span class="auth-mark"><i class="fa-solid fa-shield-halved"></i></span>
+        <h1>Welcome to AI Nano Counter</h1>
+        <p>AI-powered object detection and counting platform.</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="login-status login-status-error">
+                    {% for message in messages %}{{ message }}{% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <button type="button" id="google-login-btn" class="google-btn">
+            <i class="fa-brands fa-google" aria-hidden="true"></i>
+            <span class="google-btn-label">Continue with Google</span>
+        </button>
+
+        <div id="google-login-status" class="login-status" role="status" aria-live="polite"></div>
+
+        <div class="auth-security">
+            <i class="fa-solid fa-lock"></i>
+            <span>Firebase Authentication keeps your workspace protected.</span>
+        </div>
+    </section>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

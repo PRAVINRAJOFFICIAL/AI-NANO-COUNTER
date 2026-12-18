@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Profile | AI Nano Counter{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block nav %}{% include "_nav.html" %}{% endblock %}
+{% block content %}
+<section class="app-hero"><div class="container"><span class="eyebrow"><i class="fa-solid fa-user"></i> Account</span><h1 class="section-title">AI identity center</h1><p class="section-copy">Your authenticated identity and workspace details.</p></div></section>
+<section class="container profile-layout"><div class="panel profile-card-new"><div class="profile-cover"></div><div class="profile-content">{% if user.picture %}<img class="profile-avatar" src="{{ user.picture }}" alt="{{ user.name }}">{% else %}<span class="profile-avatar avatar-fallback"><i class="fa-solid fa-user"></i></span>{% endif %}<div class="profile-heading"><div><h2>{{ user.name }}</h2><p>{{ user.email }}</p></div><span class="verified-pill"><i class="fa-solid fa-check"></i> Verified</span></div><div class="profile-fields"><div><span>Profile ID</span><strong>{{ user.profile_id }}</strong></div><div><span>Authentication</span><strong>Google Account</strong></div><div><span>AI model</span><strong>YOLO11L</strong></div></div><div class="button-row"><a class="btn-primary" href="{{ url_for('dashboard') }}">Back to overview <i class="fa-solid fa-arrow-right"></i></a><button class="btn-secondary" type="button" data-logout-button>Log out <i class="fa-solid fa-arrow-right-from-bracket"></i></button></div></div></div><aside class="profile-aside"><span class="section-kicker">Workspace identity</span><h2>One account.<br>One record trail.</h2><p>Detection history, analytics, and profile identity remain connected to your unique project ID.</p><div class="profile-id-large">{{ user.profile_id }}</div></aside></section>
+{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/app.js') }}"></script>{% endblock %}

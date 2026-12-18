@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Analytics | AI Nano Counter{% endblock %}
+{% block body_class %}app-page{% endblock %}
+{% block nav %}{% include "_nav.html" %}{% endblock %}
+{% block content %}
+<section class="app-hero"><div class="container"><span class="eyebrow"><i class="fa-solid fa-chart-line"></i> Account analytics</span><h1 class="section-title">AI intelligence center</h1><p class="section-copy">A clear view of the detection records created by your workspace. No sample or placeholder data is shown.</p></div></section>
+<section class="container analytics-stack"><div class="metric-grid"><div class="metric-panel"><span>Total images</span><strong>{{ total_images }}</strong><i class="fa-regular fa-image"></i></div><div class="metric-panel"><span>Total objects</span><strong>{{ total_objects }}</strong><i class="fa-solid fa-cubes"></i></div><div class="metric-panel"><span>Most detected</span><strong>{{ top_object }}</strong><i class="fa-solid fa-ranking-star"></i></div><div class="metric-panel"><span>Model</span><strong>YOLO11L</strong><i class="fa-solid fa-microchip"></i></div></div><div class="chart-grid"><div class="panel chart-panel"><div class="panel-heading"><div><span class="section-kicker">Distribution</span><h2>Objects detected</h2></div></div><div class="chart-area"><canvas id="pieChart"></canvas><p id="pieEmpty" class="empty-state" {% if has_data %}hidden{% endif %}><i class="fa-solid fa-chart-pie"></i><strong>No detection data yet</strong><span>Run an image detection to populate this view.</span></p></div></div><div class="panel chart-panel"><div class="panel-heading"><div><span class="section-kicker">Trend</span><h2>Daily activity</h2></div></div><div class="chart-area"><canvas id="barChart"></canvas><p id="barEmpty" class="empty-state" {% if has_data %}hidden{% endif %}><i class="fa-solid fa-chart-column"></i><strong>No detection data yet</strong><span>Your real detection history will appear here.</span></p></div></div></div><div class="panel history-panel"><div class="panel-heading"><div><span class="section-kicker">Records</span><h2>Detection history</h2></div></div>{% if history %}<div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Image</th><th>Objects</th></tr></thead><tbody>{% for item in history %}<tr><td>{{ item.detected_at[:10] }}</td><td>{{ item.image_name }}</td><td><span class="count-pill">{{ item.total_objects }}</span></td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><i class="fa-regular fa-folder-open"></i><strong>No report data available</strong><p>Upload an image to create your first detection record.</p></div>{% endif %}</div>
+<div class="panel history-panel">
+    <div class="panel-heading">
+        <div><span class="section-kicker">Live camera</span><h2>Camera session reports</h2></div>
+        <a class="btn-quiet" href="{{ url_for('camera') }}#cameraReports">All sessions</a>
+    </div>
+    {% if camera_reports %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Report</th><th>Started (IST)</th><th>Status</th><th>Object categories</th><th>Unique object estimates</th><th>Detection observations</th><th>Download</th></tr></thead>
+            <tbody>
+                {% for report in camera_reports %}
+                <tr>
+                    <td>{{ report.public_report_id }}</td>
+                    <td>{{ report.started_at|ist }}</td>
+                    <td>{{ report.status|title }}</td>
+                    <td>{% if report.object_counts %}{% for item in report.object_counts %}<span>{{ item.class_name }} {{ item.unique_count }}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}{% else %}No detections{% endif %}</td>
+                    <td>{{ report.total_unique_objects }}</td>
+                    <td>{{ report.total_detection_events }}</td>
+                    <td>{% if report.status != "running" %}<a class="btn-quiet" href="{{ url_for('download_camera_report_pdf', session_id=report.session_id) }}">Download PDF</a>{% else %}Session in progress{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fa-regular fa-folder-open"></i><strong>No camera reports yet</strong><p>Completed live camera sessions will appear here. No sample records are shown.</p></div>
+    {% endif %}
+    {% if camera_report_total > camera_reports|length %}
+    <p class="muted-copy">Showing the latest {{ camera_reports|length }} of {{ camera_report_total }} sessions.</p>
+    {% endif %}
+</div>
+</section>
+{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/app.js') }}"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script><script>
+const pieLabels = {{ chart_labels|tojson }}; const pieValues = {{ chart_values|tojson }}; const barLabels = {{ daily_labels|tojson }}; const barValues = {{ daily_values|tojson }}; const chartColors = ["#2DE0C2", "#8C7CF0", "#7FB8E0", "#B08CE8", "#E0A860", "#8A96A3"];
+if (pieLabels.length) { new Chart(document.getElementById("pieChart"), { type: "doughnut", data: { labels: pieLabels, datasets: [{ data: pieValues, backgroundColor: chartColors, borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: "#c8c9c4", padding: 18, font: { family: "DM Sans" } } } } } }); } else { document.getElementById("pieChart").style.display = "none"; document.getElementById("pieEmpty").hidden = false; }
+if (barLabels.length) { new Chart(document.getElementById("barChart"), { type: "bar", data: { labels: barLabels, datasets: [{ label: "Detected objects", data: barValues, backgroundColor: "#2DE0C2", borderRadius: 5, borderSkipped: false }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { ticks: { color: "#8A96A3" }, grid: { display: false } }, y: { beginAtZero: true, ticks: { color: "#8A96A3" }, grid: { color: "rgba(42,52,62,.7)" } } } } }); } else { document.getElementById("barChart").style.display = "none"; document.getElementById("barEmpty").hidden = false; }
+</script>{% endblock %}

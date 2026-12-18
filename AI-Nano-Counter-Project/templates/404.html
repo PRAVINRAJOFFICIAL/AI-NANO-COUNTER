@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found | AI Nano Counter{% endblock %}
+{% block nav %}{% include "_nav.html" %}{% endblock %}
+{% block content %}
+<section class="error-page">
+    <div>
+        <span class="section-kicker">VISION SIGNAL LOST</span>
+        <span class="error-code">404</span>
+        <h1 class="section-title">System coordinates not found.</h1>
+        <p class="section-copy">The requested route is unavailable. Return to the main AI vision environment.</p>
+        <a class="btn-primary" href="{{ url_for('home') }}">Return to Home <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+</section>
+{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/app.js') }}"></script>{% endblock %}

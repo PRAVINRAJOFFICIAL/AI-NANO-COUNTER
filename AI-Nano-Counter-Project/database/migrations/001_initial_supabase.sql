@@ -1,0 +1,3 @@
+-- Run database/schema.sql first in the Supabase SQL Editor.
+-- This migration is intentionally a no-op so existing projects can apply
+-- schema.sql exactly once without duplicate or destructive statements.
